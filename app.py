@@ -7,7 +7,9 @@ Run locally:
     4. python app.py           ->  http://127.0.0.1:5000
 """
 from datetime import datetime
+import os
 
+import click
 from flask import Flask, render_template, session
 
 from config import Config
@@ -72,28 +74,41 @@ def create_app(config_class=Config):
         db.session.rollback()
         return render_template("500.html"), 500
 
-    # ---- CLI helper: create tables, seed categories and a default admin -
+    # ---- CLI helpers ---------------------------------------------------
     @app.cli.command("init-db")
     def init_db():
-        """Usage:  flask --app app init-db"""
+        """Create tables and seed the default product categories."""
         seed(app)
+
+    @app.cli.command("create-admin")
+    @click.option("--name", prompt="Administrator name")
+    @click.option("--email", prompt="Administrator email")
+    @click.password_option("--password", confirmation_prompt=True)
+    def create_admin(name, email, password):
+        """Create or reset an administrator using a password entered securely."""
+        if len(password) < 12:
+            raise click.ClickException("Use an administrator password of at least 12 characters.")
+        with app.app_context():
+            admin = User.query.filter_by(email=email.strip().lower()).first()
+            if admin is None:
+                admin = User(full_name=name.strip(), email=email.strip().lower(), role="admin")
+            admin.full_name = name.strip()
+            admin.role = "admin"
+            admin.set_password(password)
+            db.session.add(admin)
+            db.session.commit()
+        click.echo("Administrator account created or updated.")
 
     return app
 
 
 def seed(app):
-    """Create tables, insert the category list and a default admin account."""
+    """Create tables and insert the default product categories."""
     with app.app_context():
         db.create_all()
         for name in DEFAULT_CATEGORIES:
             if not Category.query.filter_by(name=name).first():
                 db.session.add(Category(name=name, slug=name.lower().replace(" ", "-")))
-        if not User.query.filter_by(role="admin").first():
-            admin = User(full_name="Site Administrator", email="admin@farmconnect.com",
-                         role="admin")
-            admin.set_password("Admin@12345")     # change this after first login
-            db.session.add(admin)
-            print("Default admin created -> admin@farmconnect.com / Admin@12345")
         db.session.commit()
         print("Database ready.")
 
@@ -102,4 +117,4 @@ app = create_app()
 
 if __name__ == "__main__":
     seed(app)                       # safe to run repeatedly
-    app.run(debug=True)
+    app.run(debug=os.getenv("FLASK_DEBUG", "0").lower() in {"1", "true", "yes"})

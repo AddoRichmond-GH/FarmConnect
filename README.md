@@ -1,323 +1,136 @@
-#  FarmConnect
+# FarmConnect
 
-A web-based farmer-to-customer marketplace that connects farmers directly with customers, allowing agricultural products to be listed, discovered, and purchased through an online platform.
+FarmConnect is a full-stack agricultural marketplace built to connect farmers and customers through a web application. The project focuses on backend development, relational data management, role-based workflows, and a server-rendered user interface.
 
-FarmConnect was developed as a full-stack web application with a focus on backend development, database management, authentication, product management, and cloud deployment.
+## Project Overview
 
-##  Project Overview
+Farmers can create and manage product listings. Customers can browse products and place orders. Administrative workflows support user and product management, including product review before publication.
 
-FarmConnect aims to provide a digital marketplace where farmers can showcase their agricultural products while customers can browse available products and place orders.
+## Main Features
 
-The platform includes an administrative approval workflow to help manage users, products, and marketplace activity.
+- Farmer and customer registration and authentication
+- Farmer profiles and product listing management
+- Product categories and product discovery
+- Customer cart and order workflows
+- Administrator views for users, products, and orders
+- Server-rendered pages using Jinja2
+- CSRF protection and password hashing through the existing application stack
 
-### Problem
+## Technology Stack
 
-Farmers may have difficulty reaching customers directly and efficiently promoting their products.
+- **Backend:** Python, Flask, Flask blueprints
+- **Database:** MySQL through Flask-SQLAlchemy and PyMySQL
+- **Frontend:** HTML, CSS, vanilla JavaScript, Jinja2
+- **Security-related components:** Flask-WTF CSRF protection, environment-based configuration, Werkzeug password hashing
+- **Deployment experience:** AWS Elastic Beanstalk and Amazon RDS were used during an earlier deployment attempt
 
-FarmConnect addresses this by providing an online platform where:
-
-- Farmers can list agricultural products.
-- Customers can browse available products.
-- Customers can place orders.
-- Administrators can manage marketplace activity.
-- Products can be reviewed and approved before becoming publicly available.
-
-##  Key Features
-
-###  Farmer Features
-
-- Farmer registration and authentication
-- Farmer profile management
-- Product creation and management
-- Product categorization
-- Product information management
-- Order management
-
-###  Customer Features
-
-- Customer registration and authentication
-- Browse agricultural products
-- View product details
-- Browse products by category
-- Place orders
-- View order information
-
-###  Administration
-
-- Administrative authentication
-- User management
-- Product approval workflow
-- Category management
-- Marketplace monitoring
-- Notification management
-
-##  System Architecture
-
-FarmConnect follows a traditional full-stack web application architecture.
+## Application Structure
 
 ```text
-                    ┌─────────────────────┐
-                    │       User          │
-                    │ Farmer / Customer   │
-                    └──────────┬──────────┘
-                               │
-                               ▼
-                    ┌─────────────────────┐
-                    │    Web Interface    │
-                    │   HTML / CSS / JS   │
-                    │      Jinja2         │
-                    └──────────┬──────────┘
-                               │
-                               ▼
-                    ┌─────────────────────┐
-                    │      Flask App      │
-                    │      Backend        │
-                    └──────────┬──────────┘
-                               │
-                    ┌──────────┴──────────┐
-                    ▼                     ▼
-          ┌─────────────────┐   ┌─────────────────┐
-          │     MySQL       │   │   AWS Services  │
-          │    Database     │   │ RDS / Elastic   │
-          │                 │   │   Beanstalk     │
-          └─────────────────┘   └─────────────────┘
- Technology Stack
-Backend
-Python
-Flask
-Jinja2
-Frontend
-HTML5
-CSS3
-JavaScript
-Database
-MySQL
-AWS RDS
-Cloud / Deployment
-AWS Elastic Beanstalk
-AWS RDS
-Development Tools
-Git
-GitHub
-Visual Studio Code
- Database Models
-
-The application uses a relational database to manage users, products, orders, and other marketplace data.
-
-Key models include:
-
-User
-Farmer
-Customer
-Category
-Product
-Order
-OrderItem
-Notification
-Basic Relationship Structure
-User
- ├── Farmer
- │     └── Product
- │            └── Category
- │
- └── Customer
-        └── Order
-              └── OrderItem
-                    └── Product
- Authentication & Security
-
-The application includes authentication and access-control mechanisms for different types of users.
-
-The system distinguishes between different roles, including:
-
-Farmers
-Customers
-Administrators
-
-Sensitive configuration values such as database credentials and secret keys are stored using environment variables rather than being committed directly to the repository.
-
-Environment Variables
-
-Sensitive configuration should be stored in a local .env file.
-
-A template is provided through:
-
-.env.example
-
-Never commit the actual .env file to GitHub.
-
-📂 Project Structure
-
-A simplified version of the project structure is:
-
 FarmConnect/
-│
-├── static/
-│   ├── css/
-│   ├── js/
-│   └── images/
-│
-├── templates/
-│   ├── admin/
-│   ├── farmer/
-│   ├── customer/
-│   └── ...
-│
-├── models/
-│
-├── routes/
-│
-├── app.py
+├── app.py                 # Flask application factory and CLI commands
+├── config.py              # Environment-driven application configuration
+├── extensions.py          # Flask extension instances
+├── models.py              # SQLAlchemy models
+├── routes/                # Main, authentication, farmer, customer and admin routes
+├── templates/             # Jinja2 pages
+├── static/                # CSS, JavaScript and images
+├── database/schema.sql    # Database schema
 ├── requirements.txt
 ├── .env.example
-├── .gitignore
 └── README.md
+```
 
-The exact structure may vary depending on the current version of the project.
+## Local Setup
 
- Getting Started
-Prerequisites
+### Prerequisites
 
-Before running FarmConnect locally, make sure you have:
+- Python 3.10 or newer
+- MySQL server
+- Git
 
-Python 3
-pip
-MySQL
-Git
-1. Clone the Repository
-git clone https://github.com/AddoRichmond-rgb/FarmConnect.git
-2. Navigate to the Project
+### Install
+
+```bash
+git clone https://github.com/AddoRichmond-GH/FarmConnect.git
 cd FarmConnect
-3. Create a Virtual Environment
+python -m venv .venv
+```
 
-Windows:
+Activate the environment:
 
-python -m venv venv
+```bash
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
 
-Activate it:
+# Linux/macOS
+source .venv/bin/activate
+```
 
-venv\Scripts\activate
+Install dependencies and configure the environment:
 
-Linux/macOS:
-
-python3 -m venv venv
-source venv/bin/activate
-4. Install Dependencies
+```bash
 pip install -r requirements.txt
-5. Configure Environment Variables
-
-Create a .env file based on the provided example:
-
 cp .env.example .env
+```
 
-On Windows, you can also create the file manually.
+Edit `.env` and set a unique random `SECRET_KEY` plus your MySQL connection values. Do not commit `.env`.
 
-Add your own:
+Create the database using the supplied schema:
 
-Database credentials
-Flask secret key
-AWS configuration where required
-6. Configure the Database
+```bash
+mysql -u YOUR_MYSQL_USER -p < database/schema.sql
+```
 
-Create a MySQL database and configure the corresponding connection details in your .env file.
+Initialize application tables and default categories:
 
-Example:
+```bash
+flask --app app init-db
+```
 
-MYSQL_HOST=your_host
-MYSQL_USER=your_username
-MYSQL_PASSWORD=your_password
-MYSQL_DB=your_database
+Create or reset the administrator account interactively. The password is entered through a hidden prompt and is not stored in source code:
 
-Do not use these example values in a production environment.
+```bash
+flask --app app create-admin
+```
 
-7. Run the Application
+Start the local development server:
+
+```bash
 python app.py
+```
 
-The application should then be available locally through the address shown by Flask.
+The application normally serves at `http://127.0.0.1:5000`.
 
- Cloud Deployment
+## Configuration
 
-FarmConnect was also developed with cloud deployment in mind.
+Copy `.env.example` to `.env` and configure:
 
-The project has been deployed using:
+- `SECRET_KEY`
+- `MYSQL_USER`
+- `MYSQL_PASSWORD`
+- `MYSQL_HOST`
+- `MYSQL_PORT`
+- `MYSQL_DB`
+- `FLASK_DEBUG`
 
-AWS Elastic Beanstalk for application hosting
-AWS RDS for the MySQL database
+Use unique credentials and a randomly generated Flask secret key. Debug mode should remain disabled outside local development.
 
-The database was configured using an AWS RDS instance, while the Flask application was deployed through Elastic Beanstalk.
- Testing
+## Deployment Status
 
-Testing during development included:
+FarmConnect was previously deployed using AWS Elastic Beanstalk and Amazon RDS. The earlier hosted deployment is currently unavailable following an AWS account suspension. The repository therefore documents the implementation and prior deployment experience; it should not be treated as a currently live service.
 
-User registration and authentication
-Farmer product creation
-Product browsing
-Product approval
-Category management
-Order creation
-Database operations
-Application deployment
-Role-based functionality
- Challenges & Lessons Learned
+## Security Notes
 
-During development, I gained practical experience with:
+- Never commit `.env` or real credentials.
+- Rotate any database credential that was previously committed or used outside a disposable local environment.
+- Use the `create-admin` command to provision a unique administrator password.
+- Keep debug mode disabled in production and use a least-privilege database account.
 
-Building a Flask-based web application
-Designing relational database structures
-Connecting Flask applications to MySQL
-Implementing authentication and user roles
-Managing CRUD operations
-Working with Jinja2 templates
-Deploying applications to AWS
-Connecting an application to AWS RDS
-Managing environment variables
-Using Git and GitHub for version control
-Debugging application and database issues
- Future Improvements
+## Project Status
 
-Potential future improvements include:
+The source code and deployment experience are documented here as a learning and portfolio project. A fresh local setup and regression test are still required after the security configuration changes.
 
-Real-time farmer/customer messaging
-Google authentication
-Online payment integration
-Improved product search and filtering
-Product reviews and ratings
-Improved notification system
-Mobile application
-Advanced administrator analytics
-Improved security monitoring
-Automated testing
-CI/CD deployment pipeline
- Security Notice
+## Author
 
-This repository is intended for educational and portfolio purposes.
-
-Sensitive information such as:
-
-Passwords
-API keys
-AWS credentials
-Database credentials
-Secret keys
-
-should never be committed to the repository.
-
-Use environment variables and keep the .env file private.
-
- Author
-
-Richmond Addo
-
-BSc Cybersecurity Student
-University of Mines and Technology (UMaT), Ghana
-
-Areas of Interest
-Cybersecurity
-Web Application Security
-Network Security
-Cloud Security
-Python
-Ethical Hacking
-Security Automation
-
-If you find this project useful, feel free to explore the repository and review the implementation.
+Richmond Addo — [GitHub](https://github.com/AddoRichmond-GH)

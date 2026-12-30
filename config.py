@@ -13,7 +13,9 @@ BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
 class Config:
     # --- Security -------------------------------------------------------
-    SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-change-me")
+    SECRET_KEY = os.getenv("SECRET_KEY")
+    if not SECRET_KEY or SECRET_KEY == "replace-with-a-unique-random-secret":
+        raise RuntimeError("Set a unique SECRET_KEY in your local environment before starting FarmConnect.")
     WTF_CSRF_ENABLED = True                  # CSRF protection on every POST
     SESSION_COOKIE_HTTPONLY = True           # JS cannot read the session cookie
     SESSION_COOKIE_SAMESITE = "Lax"
