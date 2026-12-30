@@ -88,7 +88,7 @@ Initialize application tables and default categories:
 flask --app app init-db
 ```
 
-Create or reset the administrator account interactively. The password is entered through a hidden prompt and is not stored in source code:
+Create or reset the administrator account interactively. If you previously initialized FarmConnect with its old seeded administrator, enter that existing email address here to replace its password. The password is entered through a hidden prompt and is not stored in source code:
 
 ```bash
 flask --app app create-admin
